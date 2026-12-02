@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartRegister | Attendance &amp; Participation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-outer-top: #d6c2cf;
+            --bg-outer-bottom: #b39bad;
+            --shell-cream: #f7f2ea;
+            --sidebar-taupe: #e9e0da;
+            --card-blush: #e7dae2;
+            --plum-dark: #4b3a47;
+            --plum-mid: #7d6778;
+            --plum-card: #8b7488;
+            --plum-btn: #6a5367;
+            --plum-btn-hover: #523e50;
+            --ring-coral: #df7280;
+            --ring-teal: #83c2c4;
+            --ring-gold: #e2b45d;
+            --success-bg: #dff0e5;
+            --success-text: #22543d;
+            --error-bg: #f6d8dc;
+            --error-text: #822727;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(145deg, var(--bg-outer-top), var(--bg-outer-bottom));
+            min-height: 100vh;
+            padding: 22px;
+            color: var(--plum-dark);
+        }
+
+        .app-shell {
+            max-width: 1320px;
+            margin: 0 auto;
+            background: var(--shell-cream);
+            border-radius: 28px;
+            box-shadow: 0 24px 60px rgba(75, 58, 71, 0.22);
+            display: grid;
+            grid-template-columns: 245px 1fr;
+            min-height: calc(100vh - 44px);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            background: var(--sidebar-taupe);
+            padding: 26px 0 22px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--plum-dark);
+            letter-spacing: -0.4px;
+            padding-left: 10px;
+            margin-bottom: 20px;
+        }
+        .brand span { color: var(--plum-card); }
+
+        .profile-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 16px 18px 8px;
+        }
+        .avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b7488, #c49eb4);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(75,58,71,0.18);
+        }
+        .profile-info strong { display: block; font-size: 14px; color: var(--plum-dark); }
+        .profile-info small { font-size: 11px; color: var(--plum-mid); }
+
+        /* Role Switcher (3 User Classes) */
+        .role-switcher {
+            margin: 0 18px 20px 6px;
+            background: rgba(247, 242, 234, 0.75);
+            border-radius: 14px;
+            padding: 8px;
+        }
+        .role-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--plum-mid);
+            font-weight: 700;
+            margin-bottom: 6px;
+            padding-left: 4px;
+        }
+        .role-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+        .role-tab {
+            text-align: center;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 4px;
+            border-radius: 10px;
+            color: var(--plum-mid);
+            transition: all 0.15s ease;
+        }
+        .role-tab:hover { color: var(--plum-dark); background: rgba(106, 83, 103, 0.1); }
+        .role-tab.active { background: var(--plum-btn); color: #fff; }
+
+        .nav-section-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--plum-mid);
+            font-weight: 700;
+            padding: 8px 18px 4px;
+        }
+
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 18px;
+            border-radius: 24px 0 0 24px;
+            text-decoration: none;
+            color: var(--plum-mid);
+            font-weight: 600;
+            font-size: 13.5px;
+            transition: all 0.18s ease;
+        }
+        .nav-link:hover { color: var(--plum-dark); background: rgba(247, 242, 234, 0.55); }
+        .nav-link.active {
+            background: var(--shell-cream);
+            color: var(--plum-dark);
+            box-shadow: -4px 4px 12px rgba(75,58,71,0.06);
+        }
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: rgba(106, 83, 103, 0.14);
+            color: var(--plum-dark);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .nav-link.active .nav-icon { background: var(--plum-btn); color: #fff; }
+
+        .sidebar-footer {
+            padding: 14px 18px 0 8px;
+            font-size: 11.5px;
+            color: var(--plum-mid);
+            border-top: 1px solid rgba(75,58,71,0.1);
+            margin-right: 18px;
+        }
+
+        .main-content { padding: 28px 32px; overflow-y: auto; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .topbar h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.4px; color: var(--plum-dark); }
+        .topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+        .search-form {
+            display: flex;
+            align-items: center;
+            background: #e9e0da;
+            border-radius: 999px;
+            padding: 6px 14px;
+            width: 250px;
+        }
+        .search-form input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 13px;
+            color: var(--plum-dark);
+            font-family: inherit;
+        }
+        .search-form button {
+            background: none;
+            border: none;
+            color: var(--plum-mid);
+            cursor: pointer;
+            font-size: 13px;
+            padding: 0 4px;
+        }
+
+        .flash {
+            padding: 12px 16px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+        .flash.success { background: var(--success-bg); color: var(--success-text); }
+        .flash.error { background: var(--error-bg); color: var(--error-text); }
+
+        .card {
+            background: var(--card-blush);
+            border-radius: 22px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .card-title { font-size: 15px; font-weight: 700; color: var(--plum-dark); }
+        .see-more { font-size: 12px; font-weight: 600; color: var(--plum-btn); text-decoration: none; }
+        .see-more:hover { text-decoration: underline; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: none;
+            background: var(--plum-btn);
+            color: #fff;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s ease;
+        }
+        .btn:hover { background: var(--plum-btn-hover); }
+        .btn-soft { background: var(--shell-cream); color: var(--plum-dark); }
+        .btn-soft:hover { background: #ebe1d7; }
+        .btn-coral { background: #c95b6b; color: #fff; }
+        .btn-coral:hover { background: #ab4453; }
+        .btn-teal { background: #4a9699; color: #fff; }
+        .btn-teal:hover { background: #38797c; }
+        .btn-sm { padding: 6px 12px; font-size: 11.5px; }
+
+        select, input[type="text"], input[type="date"] {
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(75,58,71,0.18);
+            background: var(--shell-cream);
+            color: var(--plum-dark);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .table-wrap {
+            background: var(--shell-cream);
+            border-radius: 16px;
+            overflow-x: auto;
+            padding: 6px;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(75,58,71,0.08); }
+        th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--plum-mid); }
+        tr:last-child td { border-bottom: none; }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .pill-ok { background: #d6efe3; color: #1f5c3f; }
+        .pill-low { background: #f8d4d9; color: #8c2635; }
+        .pill-subj { background: #dcd0da; color: var(--plum-dark); }
+        .pill-gold { background: #f6e7c5; color: #7c5611; }
+
+        .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .filter-pill {
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--card-blush);
+            color: var(--plum-dark);
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .filter-pill.active { background: var(--plum-btn); color: #fff; }
+
+        @media (max-width: 960px) {
+            .app-shell { grid-template-columns: 1fr; }
+            .sidebar { padding: 18px; }
+            .nav-list { flex-direction: row; flex-wrap: wrap; }
+            .nav-link { border-radius: 999px; padding: 8px 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div>
+            <div class="brand">Smart<span>Register</span></div>
+            <div class="profile-box">
+                <div class="avatar">{{ role_initials }}</div>
+                <div class="profile-info">
+                    <strong>{{ role_name }}</strong>
+                    <small>{{ role_subtitle }}</small>
+                </div>
+            </div>
+
+            <div class="role-switcher">
+                <div class="role-label">Switch User Class</div>
+                <div class="role-tabs">
+                    <a href="{{ url_for('switch_role', role='teacher') }}" class="role-tab {% if current_role == 'teacher' %}active{% endif %}">Teacher</a>
+                    <a href="{{ url_for('switch_role', role='manager') }}" class="role-tab {% if current_role == 'manager' %}active{% endif %}">Manager</a>
+                    <a href="{{ url_for('switch_role', role='student') }}" class="role-tab {% if current_role == 'student' %}active{% endif %}">Student</a>
+                </div>
+            </div>
+
+            {% if current_role == 'student' %}
+            <div class="nav-section-title">Student View</div>
+            <ul class="nav-list">
+                <li>
+                    <a href="{{ url_for('student_portal') }}" class="nav-link {% if active_page == 'student' %}active{% endif %}">
+                        <span class="nav-icon">S</span> My Attendance
+                    </a>
+                </li>
+            </ul>
+            {% elif current_role == 'manager' %}
+            <div class="nav-section-title">Manager View</div>
+            <ul class="nav-list">
+                <li>
+                    <a href="{{ url_for('manager_page') }}" class="nav-link {% if active_page == 'manager' %}active{% endif %}">
+                        <span class="nav-icon">M</span> Manager Setup
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+                        <span class="nav-icon">D</span> Overview
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('summary_page') }}" class="nav-link {% if active_page == 'summary' %}active{% endif %}">
+                        <span class="nav-icon">!</span> Below 75% Report
+                    </a>
+                </li>
+            </ul>
+            {% else %}
+            <div class="nav-section-title">Teacher View</div>
+            <ul class="nav-list">
+                <li>
+                    <a href="{{ url_for('dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+                        <span class="nav-icon">D</span> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('attendance_page') }}" class="nav-link {% if active_page == 'attendance' %}active{% endif %}">
+                        <span class="nav-icon">A</span> Quick Attendance
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('register_page') }}" class="nav-link {% if active_page == 'register' %}active{% endif %}">
+                        <span class="nav-icon">R</span> Students &amp; Participation
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('summary_page') }}" class="nav-link {% if active_page == 'summary' %}active{% endif %}">
+                        <span class="nav-icon">!</span> Below 75% Report
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
+        </div>
+        <div class="sidebar-footer">
+            <strong>Subjects:</strong> PRL, OM, OR, DBMS<br>
+            IIM Sambalpur &bull; Flask + SQLite
+        </div>
+    </aside>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, msg in messages %}
+                <div class="flash {{ category }}">{{ msg }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

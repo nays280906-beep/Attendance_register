@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+    <h1>STUDENTS &amp; CLASS PARTICIPATION</h1>
+    <div class="topbar-right">
+        <form class="search-form" method="GET" action="{{ url_for('register_page') }}">
+            {% if subject_filter %}<input type="hidden" name="subject" value="{{ subject_filter }}">{% endif %}
+            <input type="text" name="q" value="{{ search_q }}" placeholder="Filter by name or roll...">
+            <button type="submit">&#128269;</button>
+        </form>
+        <a href="{{ url_for('export_csv', subject=subject_filter) }}" class="btn btn-soft">Export CSV</a>
+    </div>
+</div>
+
+<div class="filter-pills">
+    <a href="{{ url_for('register_page') }}" class="filter-pill {% if not subject_filter %}active{% endif %}">All Subjects</a>
+    {% for code, full in subjects %}
+    <a href="{{ url_for('register_page', subject=code) }}" class="filter-pill {% if subject_filter == code %}active{% endif %}">{{ code }} ({{ full }})</a>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">
+            Attendance &amp; Participation Register
+            {% if subject_filter %}&mdash; {{ subject_filter }}{% endif %}
+        </span>
+        <span class="pill pill-subj">{{ rows|length }} Student(s) &bull; {{ total_classes }} Class(es) Held</span>
+    </div>
+
+    {% if total_classes == 0 %}
+    <p style="font-size:13px; color:var(--plum-mid); margin-bottom:10px;">
+        No classes held yet for this selection &mdash; safely displaying 0.0% without division-by-zero errors.
+    </p>
+    {% endif %}
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Roll No</th>
+                <th>Student Name</th>
+                <th>Present / Held</th>
+                <th>Attendance %</th>
+                <th>Class Participation</th>
+                <th>Status</th>
+            </tr>
+            {% for r in rows %}
+            <tr>
+                <td><strong>{{ r.roll_no }}</strong></td>
+                <td>{{ r.name }}</td>
+                <td>{{ r.present_classes }} / {{ r.total_classes }}</td>
+                <td>
+                    <span class="pill {% if r.percentage < 75 %}pill-low{% else %}pill-ok{% endif %}">
+                        {{ r.percentage }}%
+                    </span>
+                </td>
+                <td>
+                    <span class="pill pill-gold">
+                        &#9733; {{ r.participation_count }} ({{ r.participation_pct }}%)
+                    </span>
+                </td>
+                <td>
+                    {% if r.percentage < 75 %}
+                        <strong style="color:#8c2635;">Low Attendance</strong>
+                    {% else %}
+                        <span style="color:#1f5c3f;">Good Standing</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No students found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

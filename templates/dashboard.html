@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .dash-grid { display: grid; grid-template-columns: 1fr 235px; gap: 20px; align-items: start; }
+    .dash-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .mini-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--shell-cream);
+        padding: 10px 14px;
+        border-radius: 999px;
+        margin-bottom: 9px;
+        font-size: 13px;
+    }
+    .mini-row:last-child { margin-bottom: 0; }
+    .mini-left { display: flex; align-items: center; gap: 10px; }
+    .mini-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--plum-card);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .subject-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .subject-tile {
+        background: var(--shell-cream);
+        border-radius: 16px;
+        padding: 14px;
+        text-decoration: none;
+        color: var(--plum-dark);
+        transition: transform 0.15s ease;
+    }
+    .subject-tile:hover { transform: translateY(-2px); }
+    .subject-tile .code { font-size: 15px; font-weight: 700; color: var(--plum-btn); }
+    .subject-tile .meta { font-size: 11.5px; color: var(--plum-mid); margin-top: 4px; }
+    .subject-tile .pct { font-size: 20px; font-weight: 700; margin-top: 8px; }
+
+    .right-panel {
+        background: var(--card-blush);
+        border-radius: 24px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+    .ring-card {
+        background: var(--plum-card);
+        border-radius: 20px;
+        padding: 16px 12px;
+        text-align: center;
+        color: #fff;
+    }
+    .ring-card h4 { font-size: 12.5px; font-weight: 600; opacity: 0.92; margin-bottom: 12px; }
+    .donut {
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+    }
+    .donut-inner {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: var(--plum-card);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    @media (max-width: 1080px) {
+        .dash-grid, .dash-two-col { grid-template-columns: 1fr; }
+        .subject-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+
+<div class="topbar">
+    <h1>HELLO, PROF. SHARMA!</h1>
+    <div class="topbar-right">
+        <form class="search-form" method="GET" action="{{ url_for('dashboard') }}">
+            <input type="text" name="q" value="{{ search_q }}" placeholder="Search student or roll no...">
+            <button type="submit">&#128269;</button>
+        </form>
+        <a href="{{ url_for('attendance_page') }}" class="btn">+ Mark Attendance</a>
+    </div>
+</div>
+
+{% if search_q %}
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Search Results for "{{ search_q }}" ({{ search_results|length }})</span>
+        <a href="{{ url_for('dashboard') }}" class="see-more">Clear Search</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <tr><th>Roll No</th><th>Name</th><th>Present</th><th>Attendance %</th><th>Participation</th></tr>
+            {% for r in search_results %}
+            <tr>
+                <td><strong>{{ r.roll_no }}</strong></td>
+                <td>{{ r.name }}</td>
+                <td>{{ r.present_classes }} / {{ r.total_classes }}</td>
+                <td><span class="pill {% if r.percentage < 75 %}pill-low{% else %}pill-ok{% endif %}">{{ r.percentage }}%</span></td>
+                <td><span class="pill pill-gold">&#9733; {{ r.participation_count }} sessions</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No matching students found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="dash-grid">
+    <div>
+        <div class="dash-two-col">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Below 75% Watchlist</span>
+                    <a href="{{ url_for('summary_page') }}" class="see-more">See all &rsaquo;</a>
+                </div>
+                {% for s in low_attendance %}
+                <div class="mini-row">
+                    <div class="mini-left">
+                        <div class="mini-badge">{{ s.roll_no }}</div>
+                        <div>
+                            <strong>{{ s.name }}</strong><br>
+                            <small style="color:var(--plum-mid);">{{ s.present_classes }}/{{ s.total_classes }} classes</small>
+                        </div>
+                    </div>
+                    <span class="pill pill-low">{{ s.percentage }}%</span>
+                </div>
+                {% else %}
+                <p style="font-size:13px; color:var(--plum-mid);">All students are at or above 75%!</p>
+                {% endfor %}
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Recent Classes</span>
+                    <a href="{{ url_for('manager_page') }}" class="see-more">+ Add Class</a>
+                </div>
+                {% for c in recent_classes[:4] %}
+                <div class="mini-row">
+                    <div class="mini-left">
+                        <div class="mini-badge" style="background:var(--plum-btn);">{{ c.subject }}</div>
+                        <div>
+                            <strong>{{ c.subject }}</strong><br>
+                            <small style="color:var(--plum-mid);">{{ c.class_date }} &bull; {{ c.present_count }}/{{ total_students }} present</small>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('attendance_page', class_id=c.class_id) }}" class="btn btn-sm">
+                        {% if c.marked_count == 0 %}Mark Now{% else %}Open{% endif %}
+                    </a>
+                </div>
+                {% else %}
+                <p style="font-size:13px; color:var(--plum-mid);">No classes added yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Subjects Overview (PRL, OM, OR, DBMS)</span>
+                <a href="{{ url_for('register_page') }}" class="see-more">Full Register &rsaquo;</a>
+            </div>
+            <div class="subject-cards">
+                {% for st in subject_stats %}
+                <a class="subject-tile" href="{{ url_for('register_page', subject=st.subject) }}">
+                    <div class="code">{{ st.subject }}</div>
+                    <div class="meta">{{ st.classes_held }} class(es) held</div>
+                    <div class="pct">{{ st.avg_att }}%</div>
+                    <div class="meta">&#9733; {{ st.total_part }} participations</div>
+                </a>
+                {% else %}
+                <p style="font-size:13px; color:var(--plum-mid);">Add classes from Manager Setup to see subject stats.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+                <strong style="font-size:14px;">Batch Roster: {{ total_students }} Students (BS01 &ndash; BS50)</strong><br>
+                <span style="font-size:12.5px; color:var(--plum-mid);">{{ total_classes }} total class session(s) across PRL, OM, OR, and DBMS.</span>
+            </div>
+            <a href="{{ url_for('attendance_page') }}" class="btn">Open 1-Click Attendance Desk</a>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="ring-card">
+            <h4>Attendance</h4>
+            <div class="donut" style="background: conic-gradient(var(--ring-coral) {{ avg_attendance }}%, rgba(255,255,255,0.2) 0);">
+                <div class="donut-inner">{{ avg_attendance }}%</div>
+            </div>
+        </div>
+
+        <div class="ring-card">
+            <h4>Participation</h4>
+            <div class="donut" style="background: conic-gradient(var(--ring-teal) {{ avg_participation }}%, rgba(255,255,255,0.2) 0);">
+                <div class="donut-inner">{{ avg_participation }}%</div>
+            </div>
+        </div>
+
+        <div class="ring-card">
+            <h4>Above 75%</h4>
+            <div class="donut" style="background: conic-gradient(var(--ring-gold) {{ above_75_pct }}%, rgba(255,255,255,0.2) 0);">
+                <div class="donut-inner">{{ above_75_pct }}%</div>
+            </div>
+        </div>
+
+        <a href="{{ url_for('summary_page') }}" class="see-more" style="text-align:center; padding:4px;">See full report &rarr;</a>
+    </div>
+</div>
+{% endblock %}
