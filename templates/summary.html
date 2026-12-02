@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+    <h1>SQL SUMMARY: BELOW 75% ATTENDANCE</h1>
+    <a href="{{ url_for('attendance_page') }}" class="btn">Back to Attendance</a>
+</div>
+
+<div class="filter-pills">
+    <a href="{{ url_for('summary_page') }}" class="filter-pill {% if not subject_filter %}active{% endif %}">All Subjects</a>
+    {% for code, full in subjects %}
+    <a href="{{ url_for('summary_page', subject=code) }}" class="filter-pill {% if subject_filter == code %}active{% endif %}">{{ code }}</a>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Students Below 75% Threshold {% if subject_filter %}({{ subject_filter }}){% endif %}</span>
+        <span class="pill pill-low">{{ below_75|length }} of {{ total_students }} Students Flagged</span>
+    </div>
+
+    <p style="font-size:13px; color:var(--plum-mid); margin-bottom:14px;">
+        Calculated directly in SQLite using <code>COUNT</code>, <code>SUM</code>, <code>CASE WHEN</code> (zero-division guard), and <code>HAVING percentage &lt; 75.0</code>. Total classes held: <strong>{{ total_classes }}</strong>.
+    </p>
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Roll No</th>
+                <th>Student Name</th>
+                <th>Present</th>
+                <th>Classes Held</th>
+                <th>Attendance %</th>
+                <th>Participation</th>
+            </tr>
+            {% for s in below_75 %}
+            <tr>
+                <td><strong>{{ s.roll_no }}</strong></td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.present_classes }}</td>
+                <td>{{ s.total_classes }}</td>
+                <td><span class="pill pill-low">{{ s.percentage }}%</span></td>
+                <td><span class="pill pill-gold">&#9733; {{ s.participation_count }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">Great! No students are below 75% attendance.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

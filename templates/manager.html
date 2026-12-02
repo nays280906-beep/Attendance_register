@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+    <h1>MANAGER SETUP (ADMIN SIDE)</h1>
+    <form method="POST" action="{{ url_for('reset_demo') }}" onsubmit="return confirm('Reset database back to the 50 pre-seeded students and 6 sample classes?');">
+        <button type="submit" class="btn btn-soft">Reset Demo Data</button>
+    </form>
+</div>
+
+<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:18px;">
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Add New Student</span>
+        </div>
+        <form method="POST" action="{{ url_for('add_student') }}" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" name="roll_no" placeholder="Roll No (e.g. BS51)" required style="flex:1;">
+            <input type="text" name="name" placeholder="Full Name" required style="flex:2;">
+            <button type="submit" class="btn">Add Student</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Add New Class Session</span>
+        </div>
+        <form method="POST" action="{{ url_for('add_class') }}" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select name="subject" required style="flex:1;">
+                {% for code, full in subjects %}
+                <option value="{{ code }}">{{ code }} - {{ full }}</option>
+                {% endfor %}
+                <option value="OTHER">Other Subject</option>
+            </select>
+            <input type="text" name="custom_subject" placeholder="If Other, type code" style="flex:1;">
+            <input type="date" name="class_date" required>
+            <button type="submit" class="btn">Add Class</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Scheduled Classes ({{ classes|length }})</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <tr><th>ID</th><th>Subject</th><th>Date</th><th>Action</th></tr>
+            {% for c in classes %}
+            <tr>
+                <td>#{{ c.class_id }}</td>
+                <td><span class="pill pill-subj">{{ c.subject }}</span></td>
+                <td>{{ c.class_date }}</td>
+                <td><a href="{{ url_for('attendance_page', class_id=c.class_id) }}" class="btn btn-sm">Open Roll-Call</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No classes added yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Manage Students ({{ students|length }})</span>
+        <small style="color:var(--plum-mid);">Rule: Only students with 0 attendance records can be deleted.</small>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <tr><th>Roll No</th><th>Name</th><th>Attendance Records</th><th>Action</th></tr>
+            {% for s in students %}
+            <tr>
+                <td><strong>{{ s.roll_no }}</strong></td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.record_count }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_student', student_id=s.student_id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-coral">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}
